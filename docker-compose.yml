@@ -1,0 +1,35 @@
+# docker compose up -d --build                 -> REST API (:8000) + MCP server (:8001)
+# docker compose --profile n8n up -d           -> also starts n8n (:5678) on the same network
+services:
+  pinterest-api:
+    build: { context: ., target: api }
+    image: pinterest-scraper-api
+    env_file: .env
+    ports: ["${PS_BIND:-127.0.0.1}:${PS_PUBLISH_PORT:-8000}:8000"]
+    volumes: [ "pinterest-data:/data" ]
+    restart: unless-stopped
+
+  pinterest-mcp:
+    build: { context: ., target: mcp }
+    image: pinterest-scraper-mcp
+    depends_on: [pinterest-api]
+    environment:
+      PINTEREST_API_URL: http://pinterest-api:8000
+      PINTEREST_API_KEY: ${PS_API_KEY:-}
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:-}
+      MCP_MAX_IMAGE_MB: ${MCP_MAX_IMAGE_MB:-8}
+    ports: ["${PS_BIND:-127.0.0.1}:${MCP_PUBLISH_PORT:-8001}:8001"]
+    restart: unless-stopped
+
+  n8n:
+    profiles: ["n8n"]
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports: ["${PS_BIND:-127.0.0.1}:5678:5678"]
+    environment:
+      GENERIC_TIMEZONE: ${TZ:-UTC}
+    volumes: [ "n8n-data:/home/node/.n8n" ]
+    restart: unless-stopped
+
+volumes:
+  pinterest-data:
+  n8n-data:

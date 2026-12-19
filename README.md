@@ -19,6 +19,8 @@
 [![Web: FastAPI](https://img.shields.io/badge/Web-FastAPI%20%2B%20Vanilla%20JS-009688)](https://fastapi.tiangolo.com/)
 [![i18n: EN / فارسی](https://img.shields.io/badge/i18n-EN%20%2F%20فارسی-E60023)](#-web-app-browser-ui)
 
+> **Fork note:** this fork adds Docker, a job-based REST API, an n8n workflow and an MCP server — see [DOCKER.md](DOCKER.md).
+
 ## 📖 About
 
 **Pinterest Scraper** talks to the same internal JSON resource endpoints the

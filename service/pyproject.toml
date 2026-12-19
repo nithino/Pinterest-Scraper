@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ps-service"
+version = "0.1.0"
+description = "Configurable REST API wrapper around Pinterest-Scraper (jobs, auth, caps) for Docker, n8n and MCP."
+requires-python = ">=3.10"
+dependencies = ["fastapi>=0.100", "uvicorn>=0.22", "pydantic>=2"]
+
+[project.scripts]
+ps-service = "ps_service.main:main"
+
+[tool.setuptools.packages.find]
+include = ["ps_service*"]

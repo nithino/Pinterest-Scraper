@@ -1,0 +1,10 @@
+**/.git
+**/__pycache__
+**/*.egg-info
+**/.pytest_cache
+tests
+examples
+docs
+data
+.env
+**/build

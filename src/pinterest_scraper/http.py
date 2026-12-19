@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 import time
@@ -64,9 +65,13 @@ def _pick_proxies(session: requests.Session) -> dict | None:
     return None
 
 
+HTTP_TIMEOUT = int(os.environ.get("PS_HTTP_TIMEOUT", "20"))
+HTTP_MAX_RETRIES = int(os.environ.get("PS_HTTP_MAX_RETRIES", "3"))
+
+
 def api_get(session: requests.Session, url: str, params: dict,
-            max_retries: int = 3, headers: dict | None = None,
-            timeout: int = 20) -> dict | None:
+            max_retries: int = HTTP_MAX_RETRIES, headers: dict | None = None,
+            timeout: int = HTTP_TIMEOUT) -> dict | None:
     """GET a resource endpoint with retries/backoff on 403/429/5xx.
 
     Every attempt gets a fresh random browser fingerprint (UA, language,

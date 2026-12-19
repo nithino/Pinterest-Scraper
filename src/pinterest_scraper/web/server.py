@@ -15,6 +15,8 @@ import asyncio
 import csv
 import io
 import json
+import os
+import re
 import time
 import zipfile
 import queue
@@ -214,7 +216,7 @@ JOBS: dict[str, Job] = {}
 
 
 def _job_out_dir() -> Path:
-    return Path("web_output")
+    return Path(os.environ.get("PS_OUTPUT_DIR", "web_output"))
 
 
 app = FastAPI(title="Pinterest Scraper Web")
@@ -594,7 +596,8 @@ def delete_images(payload: DeleteImagesIn):
 
 def main():
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000, log_level="warning")
+    uvicorn.run(app, host=os.environ.get("PS_HOST", "127.0.0.1"),
+                port=int(os.environ.get("PS_PORT", "8000")), log_level="warning")
 
 
 if __name__ == "__main__":

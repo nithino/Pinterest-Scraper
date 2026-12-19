@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 
 from rich import box
@@ -29,8 +30,26 @@ def banner(mode: str, limit: int, dedup: bool, download: bool,
         border_style="magenta"))
 
 
+class _NullProgress:
+    """No-op stand-in for rich Progress (PS_QUIET=1, e.g. inside a server)."""
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def add_task(self, *a, **k):
+        return 0
+
+    def update(self, *a, **k):
+        pass
+
+
 def make_progress(desc: str, total: int) -> tuple[Progress, object]:
     """Create a standard spinner+bar progress task."""
+    if os.environ.get("PS_QUIET", "").lower() in ("1", "true", "yes"):
+        return _NullProgress(), 0  # type: ignore[return-value]
     prog = Progress(SpinnerColumn(),
                     TextColumn("[progress.description]{task.description}"),
                     BarColumn(), MofNCompleteColumn(), TimeElapsedColumn(),

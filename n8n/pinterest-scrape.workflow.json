@@ -1,0 +1,291 @@
+{
+  "name": "Pinterest Scraper - entry point",
+  "nodes": [
+    {
+      "id": "34655c6d-f2e8-4dea-a02d-46486653297f",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pinterest-scrape",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "16050089-00ef-4f4e-866b-44fd1c7e2eda",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "api_url",
+              "type": "string",
+              "value": "http://pinterest-api:8000"
+            },
+            {
+              "id": "a2",
+              "name": "poll_seconds",
+              "type": "number",
+              "value": 20
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6da35cd8-e002-4500-954a-35869898b98a",
+      "name": "Start job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.api_url }}/v1/jobs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.fromEntries(Object.entries({mode: $json.body.mode || 'search', target: $json.body.target || $json.body.query, limit: $json.body.limit, download: $json.body.download, details: $json.body.details, dedup: $json.body.dedup, workers: $json.body.workers, delay: $json.body.delay, jitter: $json.body.jitter, batch_size: $json.body.batch_size, min_width: $json.body.min_width, min_height: $json.body.min_height}).filter(([k,v]) => v !== undefined && v !== null && v !== ''))) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Pinterest Scraper API key"
+        }
+      }
+    },
+    {
+      "id": "b2569870-d364-4e7f-987d-2b3e893f71a3",
+      "name": "Wait for job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "url": "={{ $('Config').item.json.api_url }}/v1/jobs/{{ $json.job_id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "wait",
+              "value": "={{ $('Config').item.json.poll_seconds }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Pinterest Scraper API key"
+        }
+      }
+    },
+    {
+      "id": "c21e1c56-a64e-4cf5-87a1-bd96b2c1363d",
+      "name": "Still running?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "queued|running",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "89f8c8a0-c2d1-4245-b092-e8f952923a9d",
+      "name": "Get pins",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        300
+      ],
+      "parameters": {
+        "url": "={{ $('Config').item.json.api_url }}/v1/jobs/{{ $json.job_id }}/result",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "compact",
+              "value": "={{ $('Webhook').item.json.body.full ? 'false' : 'true' }}"
+            },
+            {
+              "name": "limit",
+              "value": "2000"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Pinterest Scraper API key"
+        }
+      }
+    },
+    {
+      "id": "41d8c3f1-a2f2-4e3f-95aa-333e1dcde26c",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "9f304fe7-6a91-4452-8612-947161cd6779",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ],
+      "parameters": {
+        "width": 720,
+        "height": 260,
+        "content": "## Pinterest scrape entry point\n**POST** `/webhook/pinterest-scrape` with JSON, e.g.\n```\n{ \"mode\":\"search\", \"target\":\"minimalist desk setup\", \"limit\":20, \"download\":true, \"dedup\":true }\n```\nmode: search | board | pin | related. Any option omitted uses the server default (GET /v1/config). Add `\"full\":true` for all image variants.\n\nSetup: create an **HTTP Header Auth** credential (name `X-API-Key`, value = PS_API_KEY) and pick it on the 4 HTTP nodes. Edit `api_url` in **Config** if the API is not at `http://pinterest-api:8000`. Secure the webhook (Header Auth) before exposing n8n publicly."
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Start job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start job": {
+      "main": [
+        [
+          {
+            "node": "Wait for job",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for job": {
+      "main": [
+        [
+          {
+            "node": "Still running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Still running?": {
+      "main": [
+        [
+          {
+            "node": "Wait for job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get pins",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get pins": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

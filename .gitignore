@@ -14,3 +14,8 @@ test_output/
 # web app output
 web_output/
 .DS_Store
+
+# docker layer
+data/
+.env
+build/
