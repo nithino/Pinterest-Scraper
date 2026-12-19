@@ -3,7 +3,7 @@
 services:
   pinterest-api:
     build: { context: ., target: api }
-    image: pinterest-scraper-api
+    image: ghcr.io/${GHCR_OWNER:-nithino}/pinterest-scraper-api:${PS_TAG:-latest}
     env_file: .env
     ports: ["${PS_BIND:-127.0.0.1}:${PS_PUBLISH_PORT:-8000}:8000"]
     volumes: [ "pinterest-data:/data" ]
@@ -11,7 +11,7 @@ services:
 
   pinterest-mcp:
     build: { context: ., target: mcp }
-    image: pinterest-scraper-mcp
+    image: ghcr.io/${GHCR_OWNER:-nithino}/pinterest-scraper-mcp:${PS_TAG:-latest}
     depends_on: [pinterest-api]
     environment:
       PINTEREST_API_URL: http://pinterest-api:8000

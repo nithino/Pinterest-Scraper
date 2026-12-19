@@ -10,6 +10,19 @@ This fork adds a container layer on top of [EhsanShahbazii/Pinterest-Scraper](ht
 
 ## Run
 
+**Option A — build on the target machine** (needs only Docker + git):
+```bash
+git clone -b feat/docker-api-mcp-n8n https://github.com/nithino/Pinterest-Scraper && cd Pinterest-Scraper
+cp .env.example .env && docker compose up -d --build
+```
+
+**Option B — pull prebuilt multi-arch images** from GHCR (built by `.github/workflows/docker.yml`). GHCR packages are private by default: either make them public (GitHub → Packages → Package settings), or `echo $PAT | docker login ghcr.io -u <user> --password-stdin` with a token that has `read:packages`.
+```bash
+docker compose pull && docker compose up -d --no-build
+```
+
+Details below.
+
 ```bash
 cp .env.example .env        # set PS_API_KEY and MCP_AUTH_TOKEN
 docker compose up -d --build
