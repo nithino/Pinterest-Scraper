@@ -1,0 +1,27 @@
+{
+  "name": "n8n-nodes-pinterest-scraper",
+  "version": "0.1.0",
+  "description": "n8n community node for the self-hosted Pinterest Scraper REST API (search, boards, pins, jobs).",
+  "keywords": ["n8n-community-node-package", "pinterest", "scraper"],
+  "license": "MIT",
+  "homepage": "https://github.com/nithino/Pinterest-Scraper",
+  "repository": { "type": "git", "url": "git+https://github.com/nithino/Pinterest-Scraper.git", "directory": "n8n-node" },
+  "main": "index.js",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.js",
+    "dev": "tsc --watch",
+    "test": "npm run build && node test/smoke.js"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": ["dist/credentials/PinterestScraperApi.credentials.js"],
+    "nodes": ["dist/nodes/PinterestScraper/PinterestScraper.node.js"]
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "n8n-workflow": "*",
+    "typescript": "^5.4.0"
+  },
+  "peerDependencies": { "n8n-workflow": "*" }
+}

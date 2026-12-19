@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "es2019", "module": "commonjs", "moduleResolution": "node",
+    "declaration": false, "outDir": "dist", "rootDir": ".", "strict": true,
+    "esModuleInterop": true, "skipLibCheck": true, "resolveJsonModule": true
+  },
+  "include": ["credentials/**/*.ts", "nodes/**/*.ts"]
+}

@@ -82,6 +82,9 @@ curl -X POST localhost:5678/webhook/pinterest-scrape -H 'content-type: applicati
 ```
 `api_url` is in the **Config** node (`http://pinterest-api:8000` works when n8n is in the same compose network).
 
+## n8n community node
+A typed n8n node (`n8n-node/`, package `n8n-nodes-pinterest-scraper`) is also included — see [n8n-node/README.md](n8n-node/README.md).
+
 ## MCP
 Tools: `get_scraper_config`, `search_pins`, `scrape_board`, `get_pins`, `related_pins`, `suggest_queries`, `start_scrape_job`, `get_job`, `cancel_job`, `list_jobs`, `list_saved_pins`, `fetch_image` (returns the image so a vision model can see it). Results are slimmed by default; `fields="full"` returns everything.
 
